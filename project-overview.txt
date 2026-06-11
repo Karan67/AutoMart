@@ -1,0 +1,182 @@
+AutoMart Core Project Overview
+==============================
+
+1) Project Summary
+------------------
+AutoMart is a full-stack used-car marketplace web application with built-in AI tools for pricing and listing content.
+The frontend is a React single-page app, and the backend is an Express API with MongoDB persistence.
+
+Core route groups in backend:
+- /api/auth
+- /api/cars
+- /api/ollama
+- /api/admin
+
+Core route areas in frontend:
+- Public: home, browse, car details, login, register, ai-tools
+- Protected seller: dashboard, new listing
+- Protected admin: dashboard
+
+
+2) How The Project Works (End-to-End)
+-------------------------------------
+1. App startup:
+   - React app mounts from src/main.jsx and renders App.jsx.
+   - BrowserRouter wraps app navigation.
+   - AuthProvider and CarProvider contexts provide global auth and listing state.
+
+2. Authentication/session behavior:
+   - JWT token is stored in localStorage.
+   - On app load, AuthContext checks token and calls /auth/me to restore user session.
+   - Axios request interceptor attaches Bearer token automatically.
+   - Axios response interceptor handles 401 by clearing token and triggering logout event.
+
+3. Frontend-to-backend API flow:
+   - Frontend API base URL is VITE_API_URL or /api.
+   - In development, Vite proxies /api to http://localhost:5000.
+   - Domain API clients (authApi, carApi, ollamaApi) call backend endpoints.
+
+4. Backend request flow:
+   - Express applies helmet, CORS, JSON parser, and API rate limiting.
+   - Requests are routed to dedicated route files.
+   - Controllers use response helpers for consistent JSON format.
+   - Data is read/written via Mongoose models (User, Car, Inquiry).
+
+5. Database/runtime behavior:
+   - Server attempts MongoDB connection using MONGODB_URI.
+   - If primary DB connection fails, server starts an in-memory MongoDB fallback.
+   - Fallback data is temporary and lost on server restart.
+
+
+3) Core Features (Code-Verified)
+--------------------------------
+A) Authentication and role access
+- Register/login endpoints issue JWT tokens.
+- Self-registration permits buyer/seller roles; admin is not self-registered.
+- Protected routes enforce login and role checks in frontend and backend middleware.
+
+B) Buyer marketplace flow
+- Browse approved car listings with filters (price/year/fuel/transmission/condition/body/city/search).
+- Pagination and sorting are supported for listing results.
+- Car details endpoint returns approved listing data plus seller info.
+- Listing detail view increments car view count.
+- Inquiry submission supports both authenticated buyers and guest contact details.
+
+C) Seller workflow
+- Sellers can create listings from structured form fields.
+- New seller listings are submitted with pending status for moderation.
+- Sellers can fetch and manage their own listings.
+- Editing sensitive listing fields can re-trigger pending status (unless admin).
+- Sellers can delete their listings (or admin can).
+
+D) AI tools
+- AI Price Predictor: estimates market price, range, confidence, and reasoning.
+- Fair Price Checker: compares listed price vs AI prediction and shows verdict.
+- Auto Description Generator: generates listing text from vehicle details.
+- AI Tools page combines predictor/checker/description workflows in tabbed UI.
+- Backend AI integration is routed through /api/ollama endpoints.
+
+E) Admin features
+- Admin-only routes enforce protect + adminOnly middleware.
+- User management supports listing users and toggling active status (except admins).
+- Listing moderation supports approve/reject actions and admin notes.
+- Analytics endpoint returns aggregate counts (users/listings/inquiries + recent users).
+- System health endpoint returns status/uptime/timestamp/memory.
+- Frontend System Health UI polls and shows API/DB/Ollama service state.
+
+
+4) Technology Stack
+-------------------
+Frontend:
+- React 18
+- React Router DOM 6
+- Axios
+- Vite 5
+- Tailwind CSS + PostCSS + Autoprefixer
+
+Backend:
+- Node.js (>=18)
+- Express 4
+- Mongoose 8
+- JWT (jsonwebtoken)
+- bcryptjs
+- CORS, Helmet, express-rate-limit
+
+AI Integration:
+- Ollama HTTP integration from server service/controller layer
+
+Database:
+- MongoDB (primary)
+- mongodb-memory-server fallback for local temporary runtime
+
+
+5) Website Architecture
+-----------------------
+Logical architecture:
+- Presentation layer: React pages/components
+- Client state layer: AuthContext + CarContext
+- Client API layer: Axios instance + domain API modules
+- Server HTTP layer: Express routes + middleware
+- Business layer: controllers + AI service integration
+- Data layer: Mongoose models and MongoDB
+
+Frontend composition pattern:
+- Pages for route-level screens
+- Reusable components for buyer/seller/admin features
+- Hooks/contexts for shared data and operations
+
+Backend composition pattern:
+- Route files define endpoint surfaces
+- Controllers implement request/response logic
+- Middleware handles auth/role access control
+- Models define schema, validations, indexes, and relations
+
+Architecture diagram:
+```mermaid
+flowchart LR
+  UserBrowser[UserBrowser] --> ReactClient[ReactViteClient]
+  ReactClient -->|"HTTP /api"| ExpressServer[ExpressApiServer]
+  ExpressServer --> MongoDB[(MongoDBMongoose)]
+  ExpressServer --> OllamaSvc[OllamaService]
+  ExpressServer --> ReactClient
+```
+
+
+6) How This Project Was Made (From Code Structure)
+--------------------------------------------------
+The implementation is modular and layered:
+- Frontend is organized by pages, components, contexts, hooks, and api modules.
+- Backend is organized by routes, controllers, middleware, models, services, and utils.
+- Security and operational middleware were added at the API entrypoint.
+- Feature areas are separated by role (buyer/seller/admin) and by service domain (auth/cars/ollama/admin).
+- AI capabilities are integrated as backend endpoints so frontend features consume AI through standard API calls.
+
+This section reflects architectural evidence from code organization and runtime wiring only, not historical development process details.
+
+
+7) Build and Run Notes
+----------------------
+Client scripts:
+- npm run dev
+- npm run build
+- npm run preview
+
+Server scripts:
+- npm start
+- npm run dev
+- npm run lint
+
+Default local topology:
+- Frontend dev server: port 3000
+- Backend API server: port 5000
+- Frontend /api calls proxied to backend in development
+
+Important environment-driven settings:
+- PORT
+- MONGODB_URI
+- JWT_SECRET
+- JWT_EXPIRES_IN
+- CLIENT_URL
+- OLLAMA_URL
+- OLLAMA_MODEL
+
