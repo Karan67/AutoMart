@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# AutoMart
-=======
 # 🚗 AutoMart — Second-Hand Car Marketplace
 
 A full-stack second-hand car marketplace with **AI-powered price prediction** using [Ollama](https://ollama.com/) running locally.
@@ -70,4 +67,4 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete folder structure.
 | `CLIENT_URL` | http://localhost:3000 | CORS allowed origin |
 | `OLLAMA_URL` | http://localhost:11434 | Ollama API base URL |
 | `OLLAMA_MODEL` | llama3 | Model to use for AI features |
->>>>>>> origin/master
+
